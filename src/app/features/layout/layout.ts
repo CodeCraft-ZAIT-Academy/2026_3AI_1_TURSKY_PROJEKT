@@ -1,0 +1,58 @@
+
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+interface Playlist {
+  id: string;
+  name: string;
+}
+
+@Component({
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    FormsModule
+  ],
+  selector: 'app-layout',
+  styleUrl: './layout.css',
+  templateUrl: './layout.html',
+})
+export class Layout {
+  playlists = signal<Playlist[]>([]);
+
+  showPlaylistForm = signal(false);
+  newPlaylistName = '';
+
+  openPlaylistForm() {
+    this.newPlaylistName = '';
+    this.showPlaylistForm.set(true);
+  }
+
+  closePlaylistForm() {
+    this.showPlaylistForm.set(false);
+  }
+
+  createPlaylist() {
+    const name = this.newPlaylistName.trim();
+
+    if (!name) return;
+
+    this.playlists.update(current => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        name
+      }
+    ]);
+
+    this.closePlaylistForm();
+  }
+
+  deletePlaylist(id: string) {
+    this.playlists.update(current =>
+      current.filter(playlist => playlist.id !== id)
+    );
+  }
+}

@@ -1,0 +1,119 @@
+
+/* Color palette */
+:root {
+  --bg-main: #202124;
+  --bg-panel: #252629;
+  --bg-hover: #303136;
+
+  --border: #393a3e;
+
+  --text-primary: #f0f0f0;
+  --text-secondary: #99999f;
+  --text-muted: #68686e;
+
+  --accent: #c65a9e;
+
+  --font-main: 'JetBrains Mono', monospace;
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 13px;
+  overflow-x: hidden;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4,
+p,
+span,
+button,
+input {
+  font-family: var(--font-main);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+}
+
+p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Buttons */
+button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+button:hover {
+  background: var(--bg-hover);
+}
+
+/* Inputs */
+input {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 9px 12px;
+  outline: none;
+  font-size: 12px;
+}
+
+input:focus {
+  border-color: var(--text-secondary);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #505056;
+}
+
+/* Selection */
+::selection {
+  background: var(--accent);
+  color: white;
+}

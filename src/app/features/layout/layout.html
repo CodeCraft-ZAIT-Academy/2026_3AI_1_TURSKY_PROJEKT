@@ -1,0 +1,155 @@
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <!-- Branding -->
+        <div class="brand">
+            <span class="brand-name">MONO</span>
+        </div>
+
+        <!-- Main navigation -->
+        <div class="sidebar-section">
+            <span class="section-label">MENU</span>
+
+            <nav class="navigation">
+                <a class="nav-item" routerLink="/" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }">
+                    <span>Home</span>
+                </a>
+
+                <a class="nav-item" routerLink="/library" routerLinkActive="active">
+                    <span>Library</span>
+                </a>
+
+                <a class="nav-item" routerLink="/recently-played" routerLinkActive="active">
+                    <span>Recently played</span>
+                </a>
+
+                <a class="nav-item" routerLink="/liked" routerLinkActive="active">
+                    <span>Liked songs</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Playlists -->
+        <div class="sidebar-section playlist-section">
+
+            <div class="section-heading">
+                <span class="section-label">PLAYLISTS</span>
+
+                <button class="add-button" title="Create playlist" (click)="openPlaylistForm()">
+                    +
+                </button>
+            </div>
+
+            <nav class="navigation">
+                @for (playlist of playlists(); track playlist.id) {
+                <div class="playlist-nav-item">
+                    <a class="nav-item" [routerLink]="['/playlist', playlist.id]" routerLinkActive="active">
+                        {{ playlist.name }}
+                    </a>
+
+                    <button class="delete-playlist" title="Delete playlist" (click)="deletePlaylist(playlist.id)">
+                        ×
+                    </button>
+                </div>
+                } @empty {
+                <span class="empty-playlists">No playlists yet</span>
+                }
+            </nav>
+
+        </div>
+
+        <!-- Sidebar footer -->
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span>LOCAL LIBRARY</span>
+        </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+
+
+        <!-- Routed pages -->
+        <div class="page-content">
+            <router-outlet></router-outlet>
+        </div>
+
+        <!-- Bottom player -->
+        <footer class="player">
+
+            <div class="player-track">
+
+                <div class="track-info">
+                    <span class="track-title">Nothing playing</span>
+                    <span class="track-artist">Select a song from your library</span>
+                </div>
+            </div>
+
+            <div class="player-controls">
+
+                <div class="control-buttons">
+                    <button title="Shuffle">⤨</button>
+                    <button title="Previous">◀</button>
+                    <button class="play-button" title="Play">▶</button>
+                    <button title="Next">▶</button>
+                    <button title="Repeat">↻</button>
+                </div>
+
+                <div class="progress-container">
+                    <span>0:00</span>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+
+                    <span>0:00</span>
+                </div>
+
+            </div>
+
+            <div class="player-extra">
+                <span>VOLUME</span>
+
+                <div class="volume-bar">
+                    <div class="volume-fill"></div>
+                </div>
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Create playlist modal -->
+@if (showPlaylistForm()) {
+<div class="modal-overlay">
+
+    <form class="playlist-modal" (ngSubmit)="createPlaylist()">
+        <span class="eyebrow">PLAYLISTS</span>
+
+        <h2>Create playlist</h2>
+
+        <input type="text" name="playlistName" placeholder="Playlist name" [(ngModel)]="newPlaylistName" required
+            maxlength="40" autofocus>
+
+        <div class="modal-actions">
+
+            <button type="button" (click)="closePlaylistForm()">
+                Cancel
+            </button>
+
+            <button type="submit" class="create-button" [disabled]="!newPlaylistName.trim()">
+                Create
+            </button>
+
+        </div>
+    </form>
+
+</div>
+}
