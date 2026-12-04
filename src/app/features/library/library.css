@@ -73,7 +73,7 @@
 .table-header,
 .song-row {
   display: grid;
-  grid-template-columns: 35px minmax(160px, 2fr) minmax(100px, 1.5fr) minmax(100px, 1fr) 55px;
+  grid-template-columns: 35px minmax(160px, 2fr) minmax(100px, 1.5fr) minmax(100px, 1fr) 55px 55px;
   gap: 15px;
   align-items: center;
   padding: 14px 12px;
@@ -93,6 +93,24 @@
 }
 
 .song-row:hover {
+  background: var(--bg-hover);
+}
+
+.delete-song-button {
+  justify-self: end;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 19px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.delete-song-button:hover {
+  color: #ffffff;
+  border-color: var(--border);
   background: var(--bg-hover);
 }
 
@@ -130,9 +148,19 @@
   }
 
   .table-header,
-  .song-row {
-    grid-template-columns: 25px minmax(120px, 1fr) 55px;
-  }
+.song-row {
+  grid-template-columns: 25px minmax(120px, 1fr) 35px;
+  gap: 8px;
+}
+
+.table-header span:nth-child(3),
+.table-header span:nth-child(4),
+.table-header span:nth-child(5),
+.song-row span:nth-child(3),
+.song-row span:nth-child(4),
+.song-row span:nth-child(5) {
+  display: none;
+}
 
   .table-header span:nth-child(3),
   .table-header span:nth-child(4),
@@ -140,4 +168,12 @@
   .song-row .song-date {
     display: none;
   }
+}
+
+
+.delete-song-button {
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  transform: translateY(-2px);
 }

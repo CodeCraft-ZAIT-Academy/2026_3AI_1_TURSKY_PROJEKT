@@ -2,6 +2,7 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MusicPlayerService } from '../music-player/music-player';
 
 interface Playlist {
   id: string;
@@ -13,7 +14,7 @@ interface Playlist {
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
-    FormsModule
+    FormsModule,
   ],
   selector: 'app-layout',
   styleUrl: './layout.css',
@@ -24,6 +25,8 @@ export class Layout {
 
   showPlaylistForm = signal(false);
   newPlaylistName = '';
+
+  constructor(public musicPlayer: MusicPlayerService) {}
 
   openPlaylistForm() {
     this.newPlaylistName = '';

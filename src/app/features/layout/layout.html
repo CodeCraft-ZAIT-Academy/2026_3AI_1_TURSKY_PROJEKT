@@ -3,12 +3,12 @@
     <!-- Sidebar -->
     <aside class="sidebar">
 
-        <!-- Branding -->
+        <!-- topik -->
         <div class="brand">
             <span class="brand-name">MONO</span>
         </div>
 
-        <!-- Main navigation -->
+        <!-- dih navigacia -->
         <div class="sidebar-section">
             <span class="section-label">MENU</span>
 
@@ -32,7 +32,7 @@
             </nav>
         </div>
 
-        <!-- Playlists -->
+        <!-- Plejlistiky -->
         <div class="sidebar-section playlist-section">
 
             <div class="section-heading">
@@ -61,15 +61,12 @@
 
         </div>
 
-        <!-- Sidebar footer -->
-        <div class="sidebar-footer">
-            <span class="status-dot"></span>
-            <span>LOCAL LIBRARY</span>
-        </div>
+        <!-- Sidebar feet -->
+        <div class="sidebar-footer"></div>
 
     </aside>
 
-    <!-- Main content -->
+    <!-- hl. content -->
     <main class="main-content">
 
 
@@ -79,14 +76,15 @@
             <router-outlet></router-outlet>
         </div>
 
-        <!-- Bottom player -->
+        <!-- musik -->
         <footer class="player">
 
             <div class="player-track">
 
                 <div class="track-info">
-                    <span class="track-title">Nothing playing</span>
-                    <span class="track-artist">Select a song from your library</span>
+                    <span class="track-title">
+                        {{ musicPlayer.currentSong()?.title ?? 'Nothing playing' }}
+                    </span>
                 </div>
             </div>
 
@@ -95,7 +93,10 @@
                 <div class="control-buttons">
                     <button title="Shuffle">⤨</button>
                     <button title="Previous">◀</button>
-                    <button class="play-button" title="Play">▶</button>
+                    <button class="play-button" [title]="musicPlayer.isPlaying() ? 'Pause' : 'Play'"
+                        (click)="musicPlayer.togglePlay()">
+                        {{ musicPlayer.isPlaying() ? 'Ⅱ' : '▶' }}
+                    </button>
                     <button title="Next">▶</button>
                     <button title="Repeat">↻</button>
                 </div>
@@ -126,7 +127,7 @@
 
 </div>
 
-<!-- Create playlist modal -->
+<!-- playlist modal -->
 @if (showPlaylistForm()) {
 <div class="modal-overlay">
 

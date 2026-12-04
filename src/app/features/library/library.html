@@ -5,15 +5,21 @@
             <h1>Library</h1>
         </div>
 
-        <button class="add-music-button">+ ADD MUSIC</button>
+        <label class="add-music-button">
+            + ADD MUSIC
+            <input type="file" accept="audio/*" multiple hidden (change)="importSongs($event)">
+        </label>
     </div>
+
+    @if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+    }
 
     <div class="library-toolbar">
         <div class="search-box">
             <span>⌕</span>
             <input type="text" placeholder="Search your library...">
         </div>
-
     </div>
 
     <div class="song-table">
@@ -24,7 +30,27 @@
             <span>ALBUM</span>
             <span>DATE ADDED</span>
             <span>TIME</span>
+            <span>ACTION</span>
         </div>
+
+        @for (song of songs(); track song.id) {
+        <div class="song-row">
+            <span>{{ $index + 1 }}</span>
+            <span class="song-title" (click)="playSong(song)">
+                {{ song.title }}
+            </span>
+            <span>—</span>
+            <span>{{ song.dateAdded | date:'dd/MM/yyyy' }}</span>
+            <span>--:--</span>
+
+            <button class="delete-song-button" title="Delete song" (click)="deleteSong(song.id)">
+                ×
+            </button>
+        </div>
+        } @empty {
+        <p class="empty-library">No songs yet. Add some music to get started.</p>
+        }
+
     </div>
 
 </div>
