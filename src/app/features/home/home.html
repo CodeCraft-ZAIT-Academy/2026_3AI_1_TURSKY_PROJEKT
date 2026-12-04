@@ -1,5 +1,27 @@
+
 <div class="home-page">
     <div class="home-header">
         <h1>Home</h1>
     </div>
+
+    <section class="home-playlists">
+        <div class="section-heading">
+            <h2>Your playlists</h2>
+            <span>{{ layout.playlists().length }} PLAYLISTS</span>
+        </div>
+
+        @if (layout.playlists().length > 0) {
+            <div class="playlist-grid">
+                @for (playlist of layout.playlists(); track playlist.id) {
+                    <a class="playlist-card" [routerLink]="['/playlist', playlist.id]">
+                        <div class="playlist-icon">♫</div>
+                        <h3>{{ playlist.name }}</h3>
+                        <p>{{ playlist.songIds.length }} songs</p>
+                    </a>
+                }
+            </div>
+        } @else {
+            <p class="empty-playlists">No playlists yet. Create one in your library.</p>
+        }
+    </section>
 </div>

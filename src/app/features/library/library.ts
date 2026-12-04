@@ -1,8 +1,9 @@
 
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { StoredSong, SongStorageService } from './song-storage.service';
 import { DatePipe } from '@angular/common';
 import { MusicPlayerService } from '../music-player/music-player';
+import { Layout } from '../layout/layout';
 
 @Component({
   imports: [DatePipe],
@@ -14,11 +15,26 @@ export class Library implements OnInit {
   songs = signal<StoredSong[]>([]);
   isImporting = signal(false);
   errorMessage = signal('');
+  selectedSong = signal<StoredSong | null>(null);
+  showPlaylistPicker = signal(false);
+  searchQuery = signal('');
 
   constructor(
-  private songStorage: SongStorageService,
-  public musicPlayer: MusicPlayerService
-) {}
+    public songStorage: SongStorageService,
+    public musicPlayer: MusicPlayerService,
+    public layout: Layout
+  ) { }
+
+  filteredSongs = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+
+    if (!query) return this.songs();
+
+    return this.songs().filter(song =>
+      song.title.toLowerCase().includes(query) ||
+      song.fileName.toLowerCase().includes(query)
+    );
+  });
 
   async ngOnInit() {
     await this.loadSongs();
@@ -37,8 +53,8 @@ export class Library implements OnInit {
     this.isImporting.set(true);
     this.errorMessage.set('');
 
-  
-    
+
+
 
     try {
       for (const file of Array.from(files)) {
@@ -68,19 +84,45 @@ export class Library implements OnInit {
   }
 
   async deleteSong(id: string) {
-  const confirmed = confirm('Delete this song permanently?');
+    const confirmed = confirm('Delete this song permanently?');
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  try {
-    await this.songStorage.deleteSong(id);
-    await this.loadSongs();
-  } catch {
-    this.errorMessage.set('Could not delete this song.');
+    try {
+      await this.songStorage.deleteSong(id);
+      await this.loadSongs();
+    } catch {
+      this.errorMessage.set('Could not delete this song.');
+    }
   }
-}
 
-playSong(song: StoredSong) {
-  this.musicPlayer.setPlaylist(this.songs(), song);
-}
+  playSong(song: StoredSong) {
+    this.musicPlayer.setPlaylist(this.songs(), song);
+  }
+
+  openPlaylistPicker(song: StoredSong) {
+    this.selectedSong.set(song);
+    this.showPlaylistPicker.set(true);
+  }
+
+  closePlaylistPicker() {
+    this.showPlaylistPicker.set(false);
+    this.selectedSong.set(null);
+  }
+
+  addToPlaylist(playlistId: string) {
+    const song = this.selectedSong();
+
+    if (!song) return;
+
+    this.layout.playlists.update(playlists =>
+      playlists.map(playlist =>
+        playlist.id === playlistId && !playlist.songIds.includes(song.id)
+          ? { ...playlist, songIds: [...playlist.songIds, song.id] }
+          : playlist
+      )
+    );
+
+    this.closePlaylistPicker();
+  }
 }

@@ -1,1 +1,61 @@
-<p>playlist works!</p>
+
+<div class="playlist-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>{{ playlistName() }}</h1>
+            <p>{{ songs().length }} songs</p>
+        </div>
+
+        @if (songs().length > 0) {
+            <button class="play-all-button" (click)="playSong(songs()[0])">
+                PLAY ALL
+            </button>
+        }
+    </div>
+
+    <div class="song-table">
+
+        <div class="table-header">
+            <span>#</span>
+            <span>TITLE</span>
+            <span>ALBUM</span>
+            <span>DATE ADDED</span>
+            <span>TIME</span>
+            <span>ACTION</span>
+        </div>
+
+        @for (song of songs(); track song.id) {
+            <div class="song-row">
+                <span>{{ $index + 1 }}</span>
+
+                <span class="song-title" (click)="playSong(song)">
+                    {{ song.title }}
+                </span>
+
+                <span>—</span>
+                <span>{{ song.dateAdded | date:'dd/MM/yyyy' }}</span>
+                <span>--:--</span>
+
+                <div class="song-actions">
+                    <button
+                        title="Play song"
+                        (click)="playSong(song)">
+                        ▶
+                    </button>
+
+                    <button
+                        class="delete-song-button"
+                        title="Remove from playlist"
+                        (click)="removeSong(song.id)">
+                        ×
+                    </button>
+                </div>
+            </div>
+        } @empty {
+            <p class="empty-library">This playlist is empty</p>
+        }
+
+    </div>
+
+</div>

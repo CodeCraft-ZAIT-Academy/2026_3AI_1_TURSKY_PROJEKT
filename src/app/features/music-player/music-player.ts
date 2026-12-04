@@ -33,8 +33,33 @@ export class MusicPlayerService {
         });
 
         this.audio.addEventListener('ended', () => {
-            this.isPlaying.set(false);
-            this.currentTime.set(0);
+            if (this.repeat()) {
+                this.playSong(this.currentSong()!);
+                return;
+            }
+
+            if (this.shuffle()) {
+                const songs = this.playlist();
+                const current = this.currentSong();
+
+                if (songs.length > 1 && current) {
+                    const available = songs.filter(song => song.id !== current.id);
+                    const randomSong = available[Math.floor(Math.random() * available.length)];
+                    this.playSong(randomSong);
+                    return;
+                }
+            }
+
+            const songs = this.playlist();
+            const current = this.currentSong();
+            const index = songs.findIndex(song => song.id === current?.id);
+
+            if (index >= 0 && index < songs.length - 1) {
+                this.playSong(songs[index + 1]);
+            } else {
+                this.isPlaying.set(false);
+                this.currentTime.set(0);
+            }
         });
 
         this.audio.addEventListener('play', () => {

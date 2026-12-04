@@ -1,3 +1,4 @@
+
 <div class="library-page">
 
     <div class="page-heading">
@@ -12,15 +13,20 @@
     </div>
 
     @if (errorMessage()) {
-    <p>{{ errorMessage() }}</p>
+        <p>{{ errorMessage() }}</p>
     }
 
     <div class="library-toolbar">
-        <div class="search-box">
-            <span>⌕</span>
-            <input type="text" placeholder="Search your library...">
-        </div>
+    <div class="search-box">
+        <span>⌕</span>
+        <input
+            type="text"
+            placeholder="Search your library..."
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+        >
     </div>
+</div>
 
     <div class="song-table">
 
@@ -33,24 +39,54 @@
             <span>ACTION</span>
         </div>
 
-        @for (song of songs(); track song.id) {
-        <div class="song-row">
-            <span>{{ $index + 1 }}</span>
-            <span class="song-title" (click)="playSong(song)">
-                {{ song.title }}
-            </span>
-            <span>—</span>
-            <span>{{ song.dateAdded | date:'dd/MM/yyyy' }}</span>
-            <span>--:--</span>
+        @for (song of filteredSongs(); track song.id) {
+            <div class="song-row">
+                <span>{{ $index + 1 }}</span>
+                <span class="song-title" (click)="playSong(song)">
+                    {{ song.title }}
+                </span>
+                <span>—</span>
+                <span>{{ song.dateAdded | date:'dd/MM/yyyy' }}</span>
+                <span>--:--</span>
 
-            <button class="delete-song-button" title="Delete song" (click)="deleteSong(song.id)">
-                ×
-            </button>
-        </div>
+                <div class="song-actions">
+                    <button title="Add to playlist" (click)="openPlaylistPicker(song)">
+                        +
+                    </button>
+
+                    <button class="delete-song-button" title="Delete song" (click)="deleteSong(song.id)">
+                        ×
+                    </button>
+                </div>
+            </div>
         } @empty {
-        <p class="empty-library">No songs yet. Add some music to get started.</p>
+            <p class="empty-library">No songs yet. Add some music to get started.</p>
         }
 
     </div>
 
 </div>
+
+@if (showPlaylistPicker()) {
+    <div class="modal-overlay" (click)="closePlaylistPicker()">
+        <div class="playlist-modal" (click)="$event.stopPropagation()">
+            <span class="eyebrow">PLAYLISTS</span>
+            <h2>Add to playlist</h2>
+
+            @for (playlist of layout.playlists(); track playlist.id) {
+                <button
+                    type="button"
+                    class="playlist-choice"
+                    (click)="addToPlaylist(playlist.id)">
+                    {{ playlist.name }}
+                </button>
+            } @empty {
+                <p>No playlists yet. Create one first.</p>
+            }
+
+            <div class="modal-actions">
+                <button type="button" (click)="closePlaylistPicker()">Cancel</button>
+            </div>
+        </div>
+    </div>
+}

@@ -45,7 +45,7 @@
 
             <nav class="navigation">
                 @for (playlist of playlists(); track playlist.id) {
-                <div class="playlist-nav-item">
+                <div class="playlist-nav-item" (contextmenu)="openContextMenu($event, playlist.id)">
                     <a class="nav-item" [routerLink]="['/playlist', playlist.id]" routerLinkActive="active">
                         {{ playlist.name }}
                     </a>
@@ -132,30 +132,83 @@
 
 </div>
 
+
 <!-- playlist modal -->
 @if (showPlaylistForm()) {
-<div class="modal-overlay">
+    <div class="modal-overlay">
+        <form class="playlist-modal" (ngSubmit)="createPlaylist()">
+            <span class="eyebrow">PLAYLISTS</span>
 
-    <form class="playlist-modal" (ngSubmit)="createPlaylist()">
-        <span class="eyebrow">PLAYLISTS</span>
+            <h2>Create playlist</h2>
 
-        <h2>Create playlist</h2>
+            <input
+                type="text"
+                name="playlistName"
+                placeholder="Playlist name"
+                [(ngModel)]="newPlaylistName"
+                required
+                maxlength="40"
+                autofocus
+            >
 
-        <input type="text" name="playlistName" placeholder="Playlist name" [(ngModel)]="newPlaylistName" required
-            maxlength="40" autofocus>
+            <div class="modal-actions">
+                <button type="button" (click)="closePlaylistForm()">
+                    Cancel
+                </button>
 
-        <div class="modal-actions">
-
-            <button type="button" (click)="closePlaylistForm()">
-                Cancel
-            </button>
-
-            <button type="submit" class="create-button" [disabled]="!newPlaylistName.trim()">
-                Create
-            </button>
-
-        </div>
-    </form>
-
-</div>
+                <button type="submit" class="create-button" [disabled]="!newPlaylistName.trim()">
+                    Create
+                </button>
+            </div>
+        </form>
+    </div>
 }
+
+@if (contextMenu(); as menu) {
+    <div
+        class="context-menu"
+        [style.left.px]="menu.x"
+        [style.top.px]="menu.y"
+    >
+        <button (click)="openEditPlaylist(menu.playlistId)">
+            Edit playlist
+        </button>
+
+        <button class="context-delete" (click)="deletePlaylist(menu.playlistId); closeContextMenu()">
+            Delete playlist
+        </button>
+    </div>
+
+    <div class="context-menu-backdrop" (click)="closeContextMenu()"></div>
+}
+
+@if (showEditPlaylistForm()) {
+    <div class="modal-overlay">
+        <form class="playlist-modal" (ngSubmit)="savePlaylistName()">
+            <span class="eyebrow">PLAYLISTS</span>
+
+            <h2>Edit playlist</h2>
+
+            <input
+                type="text"
+                name="editingPlaylistName"
+                placeholder="Playlist name"
+                [(ngModel)]="editingPlaylistName"
+                required
+                maxlength="40"
+                autofocus
+            >
+
+            <div class="modal-actions">
+                <button type="button" (click)="showEditPlaylistForm.set(false)">
+                    Cancel
+                </button>
+
+                <button type="submit" class="create-button" [disabled]="!editingPlaylistName.trim()">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+}
+

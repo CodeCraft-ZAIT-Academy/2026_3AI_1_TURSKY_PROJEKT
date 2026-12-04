@@ -685,3 +685,40 @@
   color: #fff;
   opacity: 1;
 }
+
+
+.context-menu {
+  position: fixed;
+  z-index: 2001;
+  min-width: 160px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+}
+
+.context-menu button {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.context-menu button:hover {
+  background: var(--bg-hover);
+}
+
+.context-menu .context-delete {
+  color: #e06c75;
+}
+
+.context-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
