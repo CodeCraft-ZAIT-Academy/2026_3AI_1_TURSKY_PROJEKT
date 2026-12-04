@@ -91,24 +91,30 @@
             <div class="player-controls">
 
                 <div class="control-buttons">
-                    <button title="Shuffle">⤨</button>
-                    <button title="Previous">◀</button>
+                    <button title="Shuffle" [class.active]="musicPlayer.shuffle()"
+                        (click)="musicPlayer.toggleShuffle()">
+                        ⤨
+                    </button>
+
+
+                    <button title="Previous" (click)="musicPlayer.previousSong()">◀</button>
                     <button class="play-button" [title]="musicPlayer.isPlaying() ? 'Pause' : 'Play'"
                         (click)="musicPlayer.togglePlay()">
                         {{ musicPlayer.isPlaying() ? 'Ⅱ' : '▶' }}
                     </button>
-                    <button title="Next">▶</button>
-                    <button title="Repeat">↻</button>
+                    <button title="Next" (click)="musicPlayer.nextSong()">▶</button>
+                    <button title="Repeat" [class.active]="musicPlayer.repeat()" (click)="musicPlayer.toggleRepeat()">
+                        ↻
+                    </button>
                 </div>
 
                 <div class="progress-container">
-                    <span>0:00</span>
+                    <span>{{ musicPlayer.currentTime() | number:'1.0-0' }}</span>
 
-                    <div class="progress-bar">
-                        <div class="progress-fill"></div>
-                    </div>
+                    <input type="range" min="0" [max]="musicPlayer.duration() || 1" [value]="musicPlayer.currentTime()"
+                        (input)="musicPlayer.seek(+$any($event.target).value)" />
 
-                    <span>0:00</span>
+                    <span>{{ musicPlayer.duration() | number:'1.0-0' }}</span>
                 </div>
 
             </div>
@@ -116,9 +122,8 @@
             <div class="player-extra">
                 <span>VOLUME</span>
 
-                <div class="volume-bar">
-                    <div class="volume-fill"></div>
-                </div>
+                <input type="range" min="0" max="1" step="0.01" [value]="musicPlayer.volume()"
+                    (input)="musicPlayer.setVolume(+$any($event.target).value)" />
             </div>
 
         </footer>

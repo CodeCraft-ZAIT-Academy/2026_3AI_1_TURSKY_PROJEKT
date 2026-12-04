@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MusicPlayerService } from '../music-player/music-player';
+import  { DecimalPipe } from '@angular/common';
 
 interface Playlist {
   id: string;
@@ -15,6 +16,7 @@ interface Playlist {
     RouterLinkActive,
     RouterOutlet,
     FormsModule,
+    DecimalPipe
   ],
   selector: 'app-layout',
   styleUrl: './layout.css',

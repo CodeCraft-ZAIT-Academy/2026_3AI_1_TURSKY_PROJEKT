@@ -81,6 +81,6 @@ export class Library implements OnInit {
 }
 
 playSong(song: StoredSong) {
-  this.musicPlayer.playSong(song);
+  this.musicPlayer.setPlaylist(this.songs(), song);
 }
 }
