@@ -6,6 +6,8 @@ import { Library } from './features/library/library';
 import { RecentlyPlayed } from './features/recently-played/recently-played';
 import { Liked } from './features/liked/liked';
 import { Playlist } from './features/playlist/playlist';
+import { Settings } from './features/settings/settings';
+import { Lyrics } from './features/lyrics/lyrics';
 
 export const routes: Routes = [
   {
@@ -36,7 +38,17 @@ export const routes: Routes = [
         path: 'playlist/:id',
         component: Playlist,
         title: 'MONO — Playlist'
-      }
+      },
+      {
+        path: 'lyrics',
+        component: Lyrics,
+        title: 'MONO — Lyrics'
+      },
+      {
+        path: 'settings',
+        component: Settings,
+        title: 'MONO — Settings'
+      },
     ]
   },
   {

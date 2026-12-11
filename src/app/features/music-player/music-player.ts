@@ -1,5 +1,5 @@
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 import { StoredSong } from '../library/song-storage.service';
 
 @Injectable({
@@ -18,6 +18,19 @@ export class MusicPlayerService {
     repeat = signal(false);
     playlist = signal<StoredSong[]>([]);
 
+    upNext = computed(() => {
+        const songs = this.playlist();
+        const current = this.currentSong();
+
+        if (!current) return songs;
+
+        const index = songs.findIndex(song => song.id === current.id);
+
+        if (index === -1) return songs;
+
+        return songs.slice(index + 1);
+    });
+
     constructor() {
         if (typeof Audio === 'undefined') return;
 
@@ -34,7 +47,8 @@ export class MusicPlayerService {
 
         this.audio.addEventListener('ended', () => {
             if (this.repeat()) {
-                this.playSong(this.currentSong()!);
+                const current = this.currentSong();
+                if (current) this.playSong(current);
                 return;
             }
 
@@ -50,12 +64,10 @@ export class MusicPlayerService {
                 }
             }
 
-            const songs = this.playlist();
-            const current = this.currentSong();
-            const index = songs.findIndex(song => song.id === current?.id);
+            const next = this.upNext();
 
-            if (index >= 0 && index < songs.length - 1) {
-                this.playSong(songs[index + 1]);
+            if (next.length > 0) {
+                this.playSong(next[0]);
             } else {
                 this.isPlaying.set(false);
                 this.currentTime.set(0);
@@ -90,6 +102,10 @@ export class MusicPlayerService {
         this.audio.play().catch(() => {
             this.isPlaying.set(false);
         });
+    }
+
+    playFromQueue(song: StoredSong) {
+        this.playSong(song);
     }
 
     togglePlay() {
@@ -128,7 +144,6 @@ export class MusicPlayerService {
     toggleRepeat() {
         this.repeat.update(value => !value);
     }
-
 
     private releaseObjectUrl() {
         if (this.currentObjectUrl) {

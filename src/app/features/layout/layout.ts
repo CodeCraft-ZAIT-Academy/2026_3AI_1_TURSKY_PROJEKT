@@ -30,6 +30,7 @@ export class Layout {
   private platformId = inject(PLATFORM_ID);
 
   playlists = signal<Playlist[]>([]);
+  showLyrics = signal(false);
   contextMenu = signal<{ playlistId: string; x: number; y: number } | null>(null);
 
   showEditPlaylistForm = signal(false);
@@ -131,4 +132,8 @@ export class Layout {
       current.filter(playlist => playlist.id !== id)
     );
   }
+
+  toggleLyrics() {
+  this.showLyrics.update(value => !value);
+}
 }

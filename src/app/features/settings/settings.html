@@ -1,0 +1,23 @@
+<div class="settings-page">
+
+    
+    
+
+    <section class="settings-section">
+        
+
+        <div class="setting-row">
+            <div>
+                <h2>Theme</h2>
+            </div>
+
+            <select [value]="settings.theme()" (change)="changeTheme($event)">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+            </select>
+        </div>
+
+        
+    </section>
+
+</div>
