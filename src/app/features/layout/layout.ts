@@ -1,11 +1,22 @@
 
-import { Component, effect, signal, PLATFORM_ID, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  effect,
+  signal,
+  computed,
+  PLATFORM_ID,
+  inject,
+  ElementRef,
+  ViewChild,
+  ViewChildren,
+  QueryList
+} from '@angular/core';
+
+import { isPlatformBrowser, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MusicPlayerService } from '../music-player/music-player';
-import { DecimalPipe } from '@angular/common';
-
+import { LyricsService } from '../music-player/lyrics.service';
 
 interface Playlist {
   id: string;
@@ -19,8 +30,7 @@ interface Playlist {
     RouterLinkActive,
     RouterOutlet,
     FormsModule,
-    DecimalPipe,
-
+    DecimalPipe
   ],
   selector: 'app-layout',
   styleUrl: './layout.css',
@@ -31,6 +41,14 @@ export class Layout {
 
   playlists = signal<Playlist[]>([]);
   showLyrics = signal(false);
+  lyricsMinimized = signal(false);
+
+  @ViewChild('lyricsContainer')
+  lyricsContainer?: ElementRef<HTMLElement>;
+
+  @ViewChildren('lyricElement')
+  lyricElements?: QueryList<ElementRef<HTMLElement>>;
+
   contextMenu = signal<{ playlistId: string; x: number; y: number } | null>(null);
 
   showEditPlaylistForm = signal(false);
@@ -39,7 +57,10 @@ export class Layout {
   showPlaylistForm = signal(false);
   newPlaylistName = '';
 
-  constructor(public musicPlayer: MusicPlayerService) {
+  constructor(
+    public musicPlayer: MusicPlayerService,
+    public lyricsService: LyricsService
+  ) {
     if (isPlatformBrowser(this.platformId)) {
       const saved = localStorage.getItem('mono-playlists');
 
@@ -56,6 +77,45 @@ export class Layout {
           'mono-playlists',
           JSON.stringify(this.playlists())
         );
+      });
+
+      effect(() => {
+        const song = this.musicPlayer.currentSong();
+
+        if (song) {
+          void this.lyricsService.loadLyrics(song.artist, song.title);
+        } else {
+          this.lyricsService.lyrics.set('');
+          this.lyricsService.syncedLines.set([]);
+          this.lyricsService.error.set('');
+        }
+      });
+
+      // Automatically scroll only inside the lyrics panel
+      effect(() => {
+        const index = this.activeLyricIndex();
+        const minimized = this.lyricsMinimized();
+
+        if (index < 0 || minimized) return;
+
+        requestAnimationFrame(() => {
+          const container = this.lyricsContainer?.nativeElement;
+          const element = this.lyricElements?.get(index)?.nativeElement;
+
+          if (!container || !element) return;
+
+          const elementPosition =
+            element.getBoundingClientRect().top -
+            container.getBoundingClientRect().top +
+            container.scrollTop;
+
+          container.scrollTo({
+            top: elementPosition -
+              container.clientHeight / 2 +
+              element.clientHeight / 2,
+            behavior: 'smooth'
+          });
+        });
       });
     }
   }
@@ -134,6 +194,27 @@ export class Layout {
   }
 
   toggleLyrics() {
-  this.showLyrics.update(value => !value);
-}
+    this.showLyrics.update(value => !value);
+  }
+
+  toggleLyricsMinimized() {
+    this.lyricsMinimized.update(value => !value);
+  }
+
+  activeLyricIndex = computed(() => {
+    const lines = this.lyricsService.syncedLines();
+    const time = this.musicPlayer.currentTime();
+
+    let activeIndex = -1;
+
+    for (let i = 0; i < lines.length; i++) {
+      if (time >= lines[i].time) {
+        activeIndex = i;
+      } else {
+        break;
+      }
+    }
+
+    return activeIndex;
+  });
 }

@@ -18,6 +18,53 @@ export class MusicPlayerService {
     repeat = signal(false);
     playlist = signal<StoredSong[]>([]);
 
+    likedSongs = signal<string[]>(
+        this.loadStoredIds('mono-liked-songs')
+    );
+
+    recentlyPlayed = signal<StoredSong[]>([]);
+
+    private loadStoredIds(key: string): string[] {
+        if (typeof localStorage === 'undefined') return [];
+
+        try {
+            const stored = localStorage.getItem(key);
+            return stored ? JSON.parse(stored) as string[] : [];
+        } catch {
+            return [];
+        }
+    }
+
+    private saveLikedSongs() {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(
+                'mono-liked-songs',
+                JSON.stringify(this.likedSongs())
+            );
+        }
+    }
+
+    isLiked(songId: string): boolean {
+        return this.likedSongs().includes(songId);
+    }
+
+    toggleLike(songId: string) {
+        this.likedSongs.update(songs =>
+            songs.includes(songId)
+                ? songs.filter(id => id !== songId)
+                : [...songs, songId]
+        );
+
+        this.saveLikedSongs();
+    }
+
+    addToRecentlyPlayed(song: StoredSong) {
+        this.recentlyPlayed.update(songs => [
+            song,
+            ...songs.filter(item => item.id !== song.id)
+        ]);
+    }
+
     upNext = computed(() => {
         const songs = this.playlist();
         const current = this.currentSong();
@@ -98,6 +145,8 @@ export class MusicPlayerService {
 
         this.currentSong.set(song);
         this.currentTime.set(0);
+
+        this.addToRecentlyPlayed(song);
 
         this.audio.play().catch(() => {
             this.isPlaying.set(false);

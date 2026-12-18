@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
 export interface StoredSong {
   id: string;
   title: string;
+  artist?: string;
   fileName: string;
   dateAdded: string;
   duration: number;

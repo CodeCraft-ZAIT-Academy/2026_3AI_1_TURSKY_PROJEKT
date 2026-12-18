@@ -86,14 +86,20 @@
   letter-spacing: 1px;
 }
 
+
+
+
 .song-row {
   min-height: 67px;
   border-bottom: 1px solid var(--border);
-  transition: background 0.15s ease;
+  background: transparent;
+  transition: background-color 0.2s ease;
 }
 
 .song-row:hover {
-  background: var(--bg-hover);
+  background: rgba(193, 103, 103, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .delete-song-button {

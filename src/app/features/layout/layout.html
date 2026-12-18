@@ -1,4 +1,3 @@
-
 <div class="app-shell">
 
     <!-- Sidebar -->
@@ -41,25 +40,23 @@
 
             <nav class="navigation">
                 @for (playlist of playlists(); track playlist.id) {
-                    <div class="playlist-nav-item" (contextmenu)="openContextMenu($event, playlist.id)">
-                        <a class="nav-item" [routerLink]="['/playlist', playlist.id]" routerLinkActive="active">
-                            {{ playlist.name }}
-                        </a>
+                <div class="playlist-nav-item" (contextmenu)="openContextMenu($event, playlist.id)">
+                    <a class="nav-item" [routerLink]="['/playlist', playlist.id]" routerLinkActive="active">
+                        {{ playlist.name }}
+                    </a>
 
-                        <button class="delete-playlist" title="Delete playlist"
-                            (click)="deletePlaylist(playlist.id)">
-                            ×
-                        </button>
-                    </div>
+                    <button class="delete-playlist" title="Delete playlist" (click)="deletePlaylist(playlist.id)">
+                        ×
+                    </button>
+                </div>
                 } @empty {
-                    <span class="empty-playlists">No playlists yet</span>
+                <span class="empty-playlists">No playlists yet</span>
                 }
             </nav>
         </div>
 
         <!-- Settings -->
-        <a class="nav-item settings-link" routerLink="/settings"
-            routerLinkActive="active" title="Settings">
+        <a class="nav-item settings-link" routerLink="/settings" routerLinkActive="active" title="Settings">
             <span class="settings-icon">⚙</span>
         </a>
 
@@ -76,73 +73,109 @@
 
             <!-- Player panel -->
             @if (showLyrics()) {
-                <aside class="lyrics-sidebar">
+            <aside class="lyrics-sidebar">
 
-                    <!-- Panel header -->
-                    <div class="lyrics-header">
-                        <h2>PLAYER PANEL</h2>
-                        <button title="Close panel" (click)="toggleLyrics()">×</button>
+                <!-- Panel header -->
+                <div class="lyrics-header">
+                    <h2>PLAYER PANEL</h2>
+                    <button title="Close panel" (click)="toggleLyrics()">×</button>
+                </div>
+
+                <!-- Now playing -->
+                <section class="panel-section now-playing">
+                    <span class="section-label">NOW PLAYING</span>
+
+                    @if (musicPlayer.currentSong(); as song) {
+                    <div class="panel-artwork">
+                        <span>MONO</span>
                     </div>
 
-                    <!-- Now playing -->
-                    <section class="panel-section now-playing">
-                        <span class="section-label">NOW PLAYING</span>
+                    <h3>{{ song.title }}</h3>
+                    <p>{{ song.fileName }}</p>
+                    } @else {
+                    <p class="panel-empty">Nothing playing right now.</p>
+                    }
+                </section>
 
-                        @if (musicPlayer.currentSong(); as song) {
-                            <div class="panel-artwork">
-                                <span>MONO</span>
+                <!-- Queue -->
+                <section class="panel-section">
+
+                    <div class="panel-section-heading">
+                        <span class="section-label">UP NEXT</span>
+                        <span class="panel-count">{{ musicPlayer.upNext().length }}</span>
+                    </div>
+
+                    <div class="queue-list">
+                        @for (song of musicPlayer.upNext(); track song.id) {
+                        <div class="queue-item" (click)="musicPlayer.playFromQueue(song)">
+
+                            <span class="queue-number">♫</span>
+
+                            <div class="queue-info">
+                                <span>{{ song.title }}</span>
+                                <small>{{ song.fileName }}</small>
                             </div>
-
-                            <h3>{{ song.title }}</h3>
-                            <p>{{ song.fileName }}</p>
-                        } @else {
-                            <p class="panel-empty">Nothing playing right now.</p>
+                        </div>
+                        } @empty {
+                        <p class="panel-empty">No upcoming songs.</p>
                         }
-                    </section>
+                    </div>
 
-                    <!-- Queue -->
-                    <section class="panel-section">
+                </section>
 
-                        <div class="panel-section-heading">
-                            <span class="section-label">UP NEXT</span>
-                            <span class="panel-count">{{ musicPlayer.upNext().length }}</span>
-                        </div>
+                <!-- Lyrics -->
 
-                        <div class="queue-list">
-                            @for (song of musicPlayer.upNext(); track song.id) {
-                                <div class="queue-item"
-                                    (click)="musicPlayer.playFromQueue(song)">
 
-                                    <span class="queue-number">♫</span>
+                <section class="panel-section lyrics-section" [class.minimized]="lyricsMinimized()">
 
-                                    <div class="queue-info">
-                                        <span>{{ song.title }}</span>
-                                        <small>{{ song.fileName }}</small>
-                                    </div>
-                                </div>
-                            } @empty {
-                                <p class="panel-empty">No upcoming songs.</p>
-                            }
-                        </div>
-
-                    </section>
-
-                    <!-- Lyrics -->
-                    <section class="panel-section lyrics-section">
+                    <div class="lyrics-header">
                         <span class="section-label">LYRICS</span>
 
-                        <div class="lyrics-content">
-                            @if (musicPlayer.currentSong(); as song) {
-                                <p>Lyrics for {{ song.title }} will appear here.</p>
-                            } @else {
-                                <p>Play a song to see its lyrics.</p>
+                        <button class="lyrics-minimize" (click)="toggleLyricsMinimized()"
+                            [attr.aria-label]="lyricsMinimized() ? 'Expand lyrics' : 'Minimize lyrics'">
+                            {{ lyricsMinimized() ? '+' : '−' }}
+                        </button>
+                    </div>
+
+                    <div class="lyrics-content">
+                        @if (musicPlayer.currentSong()) {
+
+                        @if (lyricsService.isLoading()) {
+                        <p class="lyrics-message">Loading lyrics...</p>
+
+                        } @else if (lyricsService.error()) {
+                        <p class="lyrics-message">{{ lyricsService.error() }}</p>
+
+                        } @else if (lyricsService.syncedLines().length > 0) {
+
+                        <div class="synced-lyrics" #lyricsContainer>
+                            @for (line of lyricsService.syncedLines(); track $index) {
+                            <p #lyricElement class="lyric-line" [class.active]="activeLyricIndex() === $index"
+                                [class.past]="activeLyricIndex() > $index">
+                                {{ line.text || '♪' }}
+                            </p>
                             }
                         </div>
-                    </section>
 
-                    
+                        } @else if (lyricsService.lyrics()) {
+                        <pre class="lyrics-text">{{ lyricsService.lyrics() }}</pre>
+                        <p class="lyrics-message">Synchronized lyrics unavailable.</p>
 
-                </aside>
+                        } @else {
+                        <p class="lyrics-message">No lyrics available.</p>
+                        }
+
+                        } @else {
+                        <p class="lyrics-message">Play a song to see its lyrics.</p>
+                        }
+                    </div>
+                </section>
+
+
+
+
+
+            </aside>
             }
 
             <!-- Music player -->
@@ -159,31 +192,26 @@
                 <div class="player-controls">
                     <div class="control-buttons">
 
-                        <button title="Shuffle"
-                            [class.active]="musicPlayer.shuffle()"
+                        <button title="Shuffle" [class.active]="musicPlayer.shuffle()"
                             (click)="musicPlayer.toggleShuffle()">
                             ⤨
                         </button>
 
                         <button title="Previous" (click)="musicPlayer.previousSong()">◀</button>
 
-                        <button class="play-button"
-                            [title]="musicPlayer.isPlaying() ? 'Pause' : 'Play'"
+                        <button class="play-button" [title]="musicPlayer.isPlaying() ? 'Pause' : 'Play'"
                             (click)="musicPlayer.togglePlay()">
                             {{ musicPlayer.isPlaying() ? 'Ⅱ' : '▶' }}
                         </button>
 
                         <button title="Next" (click)="musicPlayer.nextSong()">▶</button>
 
-                        <button title="Repeat"
-                            [class.active]="musicPlayer.repeat()"
+                        <button title="Repeat" [class.active]="musicPlayer.repeat()"
                             (click)="musicPlayer.toggleRepeat()">
                             ↻
                         </button>
 
-                        <button title="Toggle player panel"
-                            [class.active]="showLyrics()"
-                            (click)="toggleLyrics()">
+                        <button title="Toggle player panel" [class.active]="showLyrics()" (click)="toggleLyrics()">
                             ♫
                         </button>
 
@@ -192,8 +220,7 @@
                     <div class="progress-container">
                         <span>{{ musicPlayer.currentTime() | number:'1.0-0' }}</span>
 
-                        <input type="range" min="0"
-                            [max]="musicPlayer.duration() || 1"
+                        <input type="range" min="0" [max]="musicPlayer.duration() || 1"
                             [value]="musicPlayer.currentTime()"
                             (input)="musicPlayer.seek(+$any($event.target).value)" />
 
@@ -204,8 +231,7 @@
                 <div class="player-extra">
                     <span>VOLUME</span>
 
-                    <input type="range" min="0" max="1" step="0.01"
-                        [value]="musicPlayer.volume()"
+                    <input type="range" min="0" max="1" step="0.01" [value]="musicPlayer.volume()"
                         (input)="musicPlayer.setVolume(+$any($event.target).value)" />
                 </div>
 
@@ -218,62 +244,57 @@
 
 <!-- Playlist modal -->
 @if (showPlaylistForm()) {
-    <div class="modal-overlay">
-        <form class="playlist-modal" (ngSubmit)="createPlaylist()">
-            <span class="eyebrow">PLAYLISTS</span>
+<div class="modal-overlay">
+    <form class="playlist-modal" (ngSubmit)="createPlaylist()">
+        <span class="eyebrow">PLAYLISTS</span>
 
-            <h2>Create playlist</h2>
+        <h2>Create playlist</h2>
 
-            <input type="text" name="playlistName" placeholder="Playlist name"
-                [(ngModel)]="newPlaylistName" required maxlength="40" autofocus>
+        <input type="text" name="playlistName" placeholder="Playlist name" [(ngModel)]="newPlaylistName" required
+            maxlength="40" autofocus>
 
-            <div class="modal-actions">
-                <button type="button" (click)="closePlaylistForm()">Cancel</button>
+        <div class="modal-actions">
+            <button type="button" (click)="closePlaylistForm()">Cancel</button>
 
-                <button type="submit" class="create-button"
-                    [disabled]="!newPlaylistName.trim()">
-                    Create
-                </button>
-            </div>
-        </form>
-    </div>
+            <button type="submit" class="create-button" [disabled]="!newPlaylistName.trim()">
+                Create
+            </button>
+        </div>
+    </form>
+</div>
 }
 
 @if (contextMenu(); as menu) {
-    <div class="context-menu" [style.left.px]="menu.x" [style.top.px]="menu.y">
-        <button (click)="openEditPlaylist(menu.playlistId)">Edit playlist</button>
+<div class="context-menu" [style.left.px]="menu.x" [style.top.px]="menu.y">
+    <button (click)="openEditPlaylist(menu.playlistId)">Edit playlist</button>
 
-        <button class="context-delete"
-            (click)="deletePlaylist(menu.playlistId); closeContextMenu()">
-            Delete playlist
-        </button>
-    </div>
+    <button class="context-delete" (click)="deletePlaylist(menu.playlistId); closeContextMenu()">
+        Delete playlist
+    </button>
+</div>
 
-    <div class="context-menu-backdrop" (click)="closeContextMenu()"></div>
+<div class="context-menu-backdrop" (click)="closeContextMenu()"></div>
 }
 
 @if (showEditPlaylistForm()) {
-    <div class="modal-overlay">
-        <form class="playlist-modal" (ngSubmit)="savePlaylistName()">
-            <span class="eyebrow">PLAYLISTS</span>
+<div class="modal-overlay">
+    <form class="playlist-modal" (ngSubmit)="savePlaylistName()">
+        <span class="eyebrow">PLAYLISTS</span>
 
-            <h2>Edit playlist</h2>
+        <h2>Edit playlist</h2>
 
-            <input type="text" name="editingPlaylistName"
-                placeholder="Playlist name"
-                [(ngModel)]="editingPlaylistName"
-                required maxlength="40" autofocus>
+        <input type="text" name="editingPlaylistName" placeholder="Playlist name" [(ngModel)]="editingPlaylistName"
+            required maxlength="40" autofocus>
 
-            <div class="modal-actions">
-                <button type="button" (click)="showEditPlaylistForm.set(false)">
-                    Cancel
-                </button>
+        <div class="modal-actions">
+            <button type="button" (click)="showEditPlaylistForm.set(false)">
+                Cancel
+            </button>
 
-                <button type="submit" class="create-button"
-                    [disabled]="!editingPlaylistName.trim()">
-                    Save
-                </button>
-            </div>
-        </form>
-    </div>
+            <button type="submit" class="create-button" [disabled]="!editingPlaylistName.trim()">
+                Save
+            </button>
+        </div>
+    </form>
+</div>
 }

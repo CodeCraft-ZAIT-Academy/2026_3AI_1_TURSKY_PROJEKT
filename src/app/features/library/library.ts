@@ -4,6 +4,7 @@ import { StoredSong, SongStorageService } from './song-storage.service';
 import { DatePipe } from '@angular/common';
 import { MusicPlayerService } from '../music-player/music-player';
 import { Layout } from '../layout/layout';
+import jsmediatags from 'jsmediatags';
 
 @Component({
   imports: [DatePipe],
@@ -23,7 +24,7 @@ export class Library implements OnInit {
     public songStorage: SongStorageService,
     public musicPlayer: MusicPlayerService,
     public layout: Layout
-  ) { }
+  ) {}
 
   filteredSongs = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();
@@ -32,7 +33,8 @@ export class Library implements OnInit {
 
     return this.songs().filter(song =>
       song.title.toLowerCase().includes(query) ||
-      song.fileName.toLowerCase().includes(query)
+      song.fileName.toLowerCase().includes(query) ||
+      song.artist?.toLowerCase().includes(query)
     );
   });
 
@@ -44,6 +46,28 @@ export class Library implements OnInit {
     this.songs.set(await this.songStorage.getSongs());
   }
 
+  private readMetadata(file: File): Promise<{ title: string; artist?: string }> {
+    return new Promise(resolve => {
+      const fileName = file.name.replace(/\.[^/.]+$/, '');
+      const parts = fileName.split(' - ');
+
+      jsmediatags.read(file, {
+        onSuccess: tag => {
+          resolve({
+            title: tag.tags.title || parts[1]?.trim() || fileName,
+            artist: tag.tags.artist || parts[0]?.trim() || undefined
+          });
+        },
+        onError: () => {
+          resolve({
+            title: parts[1]?.trim() || fileName,
+            artist: parts[0]?.trim() || undefined
+          });
+        }
+      });
+    });
+  }
+
   async importSongs(event: Event) {
     const input = event.target as HTMLInputElement;
     const files = input.files;
@@ -53,18 +77,16 @@ export class Library implements OnInit {
     this.isImporting.set(true);
     this.errorMessage.set('');
 
-
-
-
     try {
       for (const file of Array.from(files)) {
-        if (!file.type.startsWith('audio/')) {
-          continue;
-        }
+        if (!file.type.startsWith('audio/')) continue;
+
+        const metadata = await this.readMetadata(file);
 
         const song: StoredSong = {
           id: crypto.randomUUID(),
-          title: file.name.replace(/\.[^/.]+$/, ''),
+          title: metadata.title,
+          artist: metadata.artist,
           fileName: file.name,
           dateAdded: new Date().toISOString(),
           duration: 0,
